@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON PLAY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090610;color:white;font-family:Arial;text-align:center}
+header{padding:35px 15px;background:#140b24;border-bottom:2px solid #a855f7}
+h1{font-size:42px;color:#c084fc;text-shadow:0 0 20px #a855f7}
+p{color:#c8b8dc}
+.games{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:25px}
+.card{background:#191027;border:1px solid #9333ea;border-radius:15px;padding:22px;width:280px;box-shadow:0 0 15px #581c87}
+button{background:#9333ea;color:white;border:0;border-radius:8px;padding:12px 20px;font-size:16px;cursor:pointer;margin:8px}
+button:hover{background:#c084fc;color:#160923}
+#result{font-size:22px;color:#d8b4fe;margin:15px}
+footer{padding:25px;color:#777}
+</style>
+</head>
+<body>
+<header>
+<h1>NEON PLAY</h1>
+<p>Твоя территория онлайн-игр</p>
+</header>
+
+<h2>🎮 Выбери игру</h2>
+<div class="games">
+<div class="card">
+<h2>⚡ NEON CLICKER</h2>
+<p>Набери как можно больше очков!</p>
+<div id="score">Очки: 0</div>
+<button onclick="clickGame()">КЛИК!</button>
+</div>
+
+<div class="card">
+<h2>🔮 Угадай число</h2>
+<p>Я загадал число от 1 до 10</p>
+<input id="guess" type="number" min="1" max="10">
+<button onclick="guessGame()">Угадать</button>
+<div id="guessResult"></div>
+</div>
+
+<div class="card">
+<h2>⚡ Реакция</h2>
+<p>Нажми кнопку, когда она станет зелёной!</p>
+<button id="reaction" onclick="react()">Начать</button>
+<div id="reactionResult"></div>
+</div>
+</div>
+
+<footer>© 2026 NEON PLAY | Играй и побеждай</footer>
+
+<script>
+let score=0;
+function clickGame(){
+ score++;
+ document.getElementById('score').textContent='Очки: '+score;
+}
+function guessGame(){
+ let n=Number(document.getElementById('guess').value);
+ let r=document.getElementById('guessResult');
+ if(n===Math.floor(Math.random()*10)+1) r.textContent='🎉 Угадал!';
+ else r.textContent='Не угадал! Попробуй ещё.';
+}
+let ready=false;
+function react(){
+ let b=document.getElementById('reaction');
+ if(!ready){
+  b.textContent='Жди зелёного...';
+  b.style.background='#9333ea';
+  setTimeout(()=>{
+   ready=true;
+   b.textContent='ЖМИ!';
+   b.style.background='green';
+   window.startTime=Date.now();
+  },2000+Math.random()*3000);
+ }else{
+  document.getElementById('reactionResult').textContent='Твоя реакция: '+(Date.now()-startTime)+' мс';
+  ready=false;
+  b.textContent='Начать';
+  b.style.background='#9333ea';
+ }
+}
+</script>
+</body>
+</html>
