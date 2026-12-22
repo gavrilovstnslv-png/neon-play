@@ -1,87 +1,223 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEON PLAY</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON PLAY — Arcade</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090610;color:white;font-family:Arial;text-align:center}
-header{padding:35px 15px;background:#140b24;border-bottom:2px solid #a855f7}
-h1{font-size:42px;color:#c084fc;text-shadow:0 0 20px #a855f7}
-p{color:#c8b8dc}
-.games{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:25px}
-.card{background:#191027;border:1px solid #9333ea;border-radius:15px;padding:22px;width:280px;box-shadow:0 0 15px #581c87}
-button{background:#9333ea;color:white;border:0;border-radius:8px;padding:12px 20px;font-size:16px;cursor:pointer;margin:8px}
-button:hover{background:#c084fc;color:#160923}
-#result{font-size:22px;color:#d8b4fe;margin:15px}
-footer{padding:25px;color:#777}
+body{margin:0;background:#080610;color:#fff;font-family:Arial,sans-serif}
+header{padding:25px 15px;text-align:center;background:linear-gradient(130deg,#160b2c,#090612);border-bottom:1px solid #852cff}
+.logo{font-size:38px;font-weight:900;color:#c58aff;text-shadow:0 0 20px #a855f7;letter-spacing:3px}
+header p{color:#a99ab9}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px}
+button{background:#211333;color:#fff;border:1px solid #873cff;border-radius:10px;padding:12px 17px;cursor:pointer;font-weight:bold}
+button:hover,.active{background:#9333ea;box-shadow:0 0 15px #9333ea}
+main{max-width:950px;margin:auto;padding:15px}
+h2{text-align:center;color:#d4a5ff}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.card{background:linear-gradient(145deg,#1b102b,#100b19);border:1px solid #54227d;border-radius:16px;padding:22px;text-align:center;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:#c084fc;box-shadow:0 0 20px #6825a5}
+.emoji{font-size:48px}
+.card h3{color:#d8b4fe}
+.panel{display:none;background:#120d1c;border:1px solid #7134a5;border-radius:16px;padding:18px;text-align:center}
+.panel.show{display:block}
+canvas{background:#05040a;border:2px solid #7836a8;border-radius:8px;max-width:100%;touch-action:none}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:340px;margin:15px auto;background:#251936;padding:8px;border-radius:10px}
+.tile{aspect-ratio:1;background:#38264a;border-radius:7px;display:grid;place-items:center;font-size:clamp(18px,5vw,27px);font-weight:bold}
+.tile[data-v="2"]{background:#594078}.tile[data-v="4"]{background:#7549a0}
+.tile[data-v="8"]{background:#913fd0}.tile[data-v="16"]{background:#a52acb}
+.tile[data-v="32"]{background:#c02ab0}.tile[data-v="64"]{background:#d32b91}
+.tile[data-v="128"],.tile[data-v="256"],.tile[data-v="512"],.tile[data-v="1024"],.tile[data-v="2048"]{background:#ed8c39;color:#160b20}
+.stats{color:#d6b3ff;font-size:18px;margin:12px}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px}
+footer{text-align:center;padding:30px;color:#786b88}
+.small{color:#a99ab9;font-size:13px}
 </style>
 </head>
 <body>
 <header>
-<h1>NEON PLAY</h1>
-<p>Твоя территория онлайн-игр</p>
+<div class="logo">NEON PLAY</div>
+<p>YOUR DARK ARCADE EXPERIENCE</p>
 </header>
-
-<h2>🎮 Выбери игру</h2>
-<div class="games">
-<div class="card">
-<h2>⚡ NEON CLICKER</h2>
-<p>Набери как можно больше очков!</p>
-<div id="score">Очки: 0</div>
-<button onclick="clickGame()">КЛИК!</button>
+<main>
+<h2>⚡ ВЫБЕРИ СВОЮ ИГРУ</h2>
+<div class="games" id="menu">
+<div class="card" onclick="openGame('snake')"><div class="emoji">🐍</div><h3>NEON SNAKE</h3><p>Собирай еду и расти!</p></div>
+<div class="card" onclick="openGame('tetris')"><div class="emoji">🧱</div><h3>NEON TETRIS</h3><p>Собирай линии!</p></div>
+<div class="card" onclick="openGame('2048')"><div class="emoji">🔢</div><h3>2048</h3><p>Объединяй числа!</p></div>
+<div class="card" onclick="openGame('shooter')"><div class="emoji">🚀</div><h3>SPACE ATTACK</h3><p>Защити космос!</p></div>
 </div>
 
-<div class="card">
-<h2>🔮 Угадай число</h2>
-<p>Я загадал число от 1 до 10</p>
-<input id="guess" type="number" min="1" max="10">
-<button onclick="guessGame()">Угадать</button>
-<div id="guessResult"></div>
-</div>
+<section class="panel" id="snake">
+<h2>🐍 NEON SNAKE</h2><div class="stats" id="snakeScore">Очки: 0</div>
+<canvas id="snakeCanvas" width="400" height="400"></canvas>
+<p class="small">Управление: стрелки или WASD</p>
+<div class="controls"><button onclick="startSnake()">▶ Старт / заново</button><button onclick="back()">← Меню</button></div>
+</section>
 
-<div class="card">
-<h2>⚡ Реакция</h2>
-<p>Нажми кнопку, когда она станет зелёной!</p>
-<button id="reaction" onclick="react()">Начать</button>
-<div id="reactionResult"></div>
-</div>
-</div>
+<section class="panel" id="tetris">
+<h2>🧱 NEON TETRIS</h2><div class="stats" id="tetrisScore">Очки: 0</div>
+<canvas id="tetrisCanvas" width="300" height="600"></canvas>
+<p class="small">← → движение · ↑ поворот · ↓ быстрее</p>
+<div class="controls"><button onclick="startTetris()">▶ Старт / заново</button><button onclick="back()">← Меню</button></div>
+</section>
 
-<footer>© 2026 NEON PLAY | Играй и побеждай</footer>
+<section class="panel" id="2048">
+<h2>🔢 NEON 2048</h2>
+<div class="stats" id="score2048">Очки: 0</div>
+<div id="board"></div>
+<p class="small">Управление: стрелки или кнопки ниже</p>
+<div class="controls">
+<button onclick="move2048('up')">↑</button>
+<button onclick="move2048('left')">←</button>
+<button onclick="move2048('down')">↓</button>
+<button onclick="move2048('right')">→</button>
+</div>
+<div class="controls"><button onclick="new2048()">Новая игра</button><button onclick="back()">← Меню</button></div>
+</section>
+
+<section class="panel" id="shooter">
+<h2>🚀 SPACE ATTACK</h2><div class="stats" id="shootScore">Очки: 0</div>
+<canvas id="shootCanvas" width="400" height="500"></canvas>
+<p class="small">Двигайся стрелками или WASD. Пробел — стрелять.</p>
+<div class="controls">
+<button onclick="shootMove(-1)">←</button><button onclick="shootFire()">🔥 Огонь</button><button onclick="shootMove(1)">→</button>
+</div>
+<div class="controls"><button onclick="startShooter()">▶ Старт / заново</button><button onclick="back()">← Меню</button></div>
+</section>
+</main>
+<footer>NEON PLAY © 2026 · PLAY BEYOND LIMITS</footer>
 
 <script>
-let score=0;
-function clickGame(){
- score++;
- document.getElementById('score').textContent='Очки: '+score;
+const panels=['snake','tetris','2048','shooter'];
+let timers=[];
+function stopGames(){timers.forEach(clearInterval);timers=[]}
+function openGame(id){
+ stopGames();document.getElementById('menu').style.display='none';
+ panels.forEach(p=>document.getElementById(p).classList.toggle('show',p===id));
+ if(id==='snake')startSnake();
+ if(id==='tetris')startTetris();
+ if(id==='2048')new2048();
+ if(id==='shooter')startShooter();
 }
-function guessGame(){
- let n=Number(document.getElementById('guess').value);
- let r=document.getElementById('guessResult');
- if(n===Math.floor(Math.random()*10)+1) r.textContent='🎉 Угадал!';
- else r.textContent='Не угадал! Попробуй ещё.';
+function back(){stopGames();panels.forEach(p=>document.getElementById(p).classList.remove('show'));document.getElementById('menu').style.display='grid'}
+function record(name,score){let old=+(localStorage.getItem('np_'+name)||0);if(score>old)localStorage.setItem('np_'+name,score)}
+
+// SNAKE
+const sc=document.getElementById('snakeCanvas'),sx=sc.getContext('2d');
+let snake,food,dir,ss,alive;
+function startSnake(){
+ snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};ss=0;alive=true;food={x:15,y:10};
+ document.getElementById('snakeScore').textContent='Очки: 0';
+ drawSnake();timers.push(setInterval(tickSnake,110));
 }
-let ready=false;
-function react(){
- let b=document.getElementById('reaction');
- if(!ready){
-  b.textContent='Жди зелёного...';
-  b.style.background='#9333ea';
-  setTimeout(()=>{
-   ready=true;
-   b.textContent='ЖМИ!';
-   b.style.background='green';
-   window.startTime=Date.now();
-  },2000+Math.random()*3000);
- }else{
-  document.getElementById('reactionResult').textContent='Твоя реакция: '+(Date.now()-startTime)+' мс';
-  ready=false;
-  b.textContent='Начать';
-  b.style.background='#9333ea';
+function drawSnake(){
+ sx.fillStyle='#05040a';sx.fillRect(0,0,400,400);
+ sx.fillStyle='#c084fc';snake.forEach(p=>sx.fillRect(p.x*20+2,p.y*20+2,16,16));
+ sx.fillStyle='#ff4fa3';sx.fillRect(food.x*20+3,food.y*20+3,14,14);
+}
+function tickSnake(){
+ if(!alive)return;
+ let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ if(h.x<0||h.y<0||h.x>=20||h.y>=20||snake.some(p=>p.x===h.x&&p.y===h.y)){alive=false;record('snake',ss);alert('Игра окончена! Очки: '+ss);stopGames();return}
+ snake.unshift(h);
+ if(h.x===food.x&&h.y===food.y){ss+=10;food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};document.getElementById('snakeScore').textContent='Очки: '+ss}
+ else snake.pop();drawSnake();
+}
+
+// TETRIS
+const tc=document.getElementById('tetrisCanvas'),tx=tc.getContext('2d');
+const shapes=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+let grid,piece,ts,td,ta;
+function startTetris(){
+ grid=Array.from({length:20},()=>Array(10).fill(0));ts=0;ta=true;spawn();
+ document.getElementById('tetrisScore').textContent='Очки: 0';drawTetris();
+ timers.push(setInterval(dropTetris,550));
+}
+function spawn(){let s=shapes[Math.floor(Math.random()*shapes.length)];piece={m:s.map(r=>r.slice()),x:3,y:0};if(!valid(0,0)){ta=false;record('tetris',ts);alert('Игра окончена! Очки: '+ts);stopGames()}}
+function valid(dx,dy,m=piece.m){return m.every((r,y)=>r.every((v,x)=>!v||(piece.x+x+dx>=0&&piece.x+x+dx<10&&piece.y+y+dy<20&&(piece.y+y+dy<0||!grid[piece.y+y+dy][piece.x+x+dx]))))}
+function drawTetris(){
+ tx.fillStyle='#05040a';tx.fillRect(0,0,300,600);
+ grid.forEach((r,y)=>r.forEach((v,x)=>{if(v)block(x,y,'#873de0')}));
+ if(piece)piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v)block(piece.x+x,piece.y+y,'#d58aff')}));
+}
+function block(x,y,c){tx.fillStyle=c;tx.fillRect(x*30+1,y*30+1,28,28)}
+function dropTetris(){if(!ta)return;if(valid(0,1))piece.y++;else{piece.m.forEach((r,y)=>r.forEach((v,x)=>{if(v&&piece.y+y>=0)grid[piece.y+y][piece.x+x]=1}));let before=grid.length;grid=grid.filter(r=>r.some(v=>!v));let n=20-grid.length;while(n--)grid.unshift(Array(10).fill(0));ts+=(20-grid.length)*0;let cleared=20-before+ (20-grid.length);if(cleared)ts+=cleared*100;document.getElementById('tetrisScore').textContent='Очки: '+ts;spawn()}drawTetris()}
+function rotate(){let m=piece.m[0].map((_,i)=>piece.m.map(r=>r[i]).reverse());if(valid(0,0,m))piece.m=m;drawTetris()}
+
+// 2048
+let board,score;
+function new2048(){board=Array(16).fill(0);score=0;addTile();addTile();draw2048()}
+function addTile(){let a=board.map((v,i)=>v?null:i).filter(v=>v!==null);if(a.length)board[a[Math.floor(Math.random()*a.length)]]=Math.random()<.9?2:4}
+function draw2048(){document.getElementById('board').innerHTML=board.map(v=>`<div class="tile" data-v="${v}">${v||''}</div>`).join('');document.getElementById('score2048').textContent='Очки: '+score}
+function move2048(d){
+ let changed=false;
+ for(let line=0;line<4;line++){
+ let ids=Array.from({length:4},(_,i)=>d==='left'?line*4+i:d==='right'?line*4+3-i:d==='up'?i*4+line:(3-i)*4+line);
+ let a=ids.map(i=>board[i]).filter(Boolean),b=[];
+ for(let i=0;i<a.length;i++){if(a[i]===a[i+1]){b.push(a[i]*2);score+=a[i]*2;i++}else b.push(a[i])}
+ while(b.length<4)b.push(0);
+ ids.forEach((id,i)=>{if(board[id]!==b[i])changed=true;board[id]=b[i]});
  }
+ if(changed)addTile();draw2048();
 }
+
+// SPACE SHOOTER
+const hc=document.getElementById('shootCanvas'),hx=hc.getContext('2d');
+let player,bullets,enemies,hs,playing;
+function startShooter(){player=180;bullets=[];enemies=[];hs=0;playing=true;document.getElementById('shootScore').textContent='Очки: 0';drawShooter();timers.push(setInterval(stepShooter,30))}
+function shootMove(n){player=Math.max(0,Math.min(360,player+n*22));drawShooter()}
+function shootFire(){if(playing)bullets.push({x:player+20,y:435})}
+function drawShooter(){
+ hx.fillStyle='#05040a';hx.fillRect(0,0,400,500);
+ hx.fillStyle='#b879ff';hx.fillRect(player,450,40,25);
+ hx.fillStyle='#ff80c8';bullets.forEach(b=>hx.fillRect(b.x,b.y,5,12));
+ hx.fillStyle='#ff4d79';enemies.forEach(e=>hx.fillRect(e.x,e.y,25,22));
+}
+function stepShooter(){
+ if(!playing)return;
+ if(Math.random()<.035)enemies.push({x:Math.random()*370,y:-25});
+ bullets.forEach(b=>b.y-=8);enemies.forEach(e=>e.y+=2);
+ bullets=bullets.filter(b=>b.y>0);
+ enemies=enemies.filter(e=>{
+ let hit=bullets.some(b=>b.x>e.x-5&&b.x<e.x+25&&b.y>e.y&&b.y<e.y+22);
+ if(hit){hs+=10;document.getElementById('shootScore').textContent='Очки: '+hs}
+ if(e.y>450&&e.x>player-20&&e.x<player+40){playing=false;record('shooter',hs);alert('Корабль уничтожен! Очки: '+hs);stopGames()}
+ return !hit&&e.y<510;
+ });
+ drawShooter();
+}
+
+// KEYBOARD
+document.addEventListener('keydown',e=>{
+ let p=panels.find(x=>document.getElementById(x).classList.contains('show'));
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+ if(p==='snake'){
+ if(e.key==='ArrowUp'||e.key==='w'){if(dir.y!==1)dir={x:0,y:-1}}
+ if(e.key==='ArrowDown'||e.key==='s'){if(dir.y!==-1)dir={x:0,y:1}}
+ if(e.key==='ArrowLeft'||e.key==='a'){if(dir.x!==1)dir={x:-1,y:0}}
+ if(e.key==='ArrowRight'||e.key==='d'){if(dir.x!==-1)dir={x:1,y:0}}
+ }
+ if(p==='tetris'&&ta){
+ if(e.key==='ArrowLeft'&&valid(-1,0))piece.x--;
+ if(e.key==='ArrowRight'&&valid(1,0))piece.x++;
+ if(e.key==='ArrowDown')dropTetris();
+ if(e.key==='ArrowUp')rotate();
+ drawTetris();
+ }
+ if(p==='2048'){
+ let d={'ArrowUp':'up','ArrowDown':'down','ArrowLeft':'left','ArrowRight':'right'}[e.key];if(d)move2048(d);
+ }
+ if(p==='shooter'){
+ if(e.key==='ArrowLeft'||e.key==='a')shootMove(-1);
+ if(e.key==='ArrowRight'||e.key==='d')shootMove(1);
+ if(e.key===' ')shootFire();
+ }
+});
+new2048();
 </script>
 </body>
 </html>
+
